@@ -1,0 +1,346 @@
+Mira como va mi pagina:
+
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<style>
+			* {
+				margin: 0;
+				padding: 0;
+				font-family: sans-serif;
+				box-sizing: border-box;
+			}
+
+			input {
+				border:none;
+				border-bottom: 1px solid rgba(0,0,0,.3);
+				outline:none;
+			}
+
+			/* Estilos para el select */
+			select {
+				border: none;
+				border-bottom: 1px solid rgba(0,0,0,.3);
+				outline: none;
+				background: transparent;
+				font-size: 14px;
+				height: 32px;
+				width: 100%;
+				appearance: none;
+				-webkit-appearance: none;
+				background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(0,0,0,0.5)' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+				background-repeat: no-repeat;
+				background-position: right 0 center;
+				padding-right: 16px;
+				cursor: pointer;
+			}
+
+			select:focus {
+				background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 7l5-5 5 5' stroke='rgba(0,0,0,0.5)' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+			}
+
+			select option {
+				background: white;
+			}
+
+			/* Contenedor para floating label y border */
+			.field-wrapper {
+				position: relative;
+				width: 100%;
+			}
+
+			.floating-label {
+				position: absolute;
+				left: 0;
+				top: 50%;
+				transform: translateY(-50%);
+				color: rgba(0,0,0,.3);
+				font-size: 14px;
+				pointer-events: none;
+				transition: all 0.3s ease;
+				background: white;
+				padding: 0 4px;
+			}
+
+			.field-wrapper.focused .floating-label,
+			.field-wrapper.has-value .floating-label {
+				top: -6px;
+				transform: translateY(0);
+				font-size: 11px;
+				color: rgba(0,0,0,.5);
+			}
+
+			.field-wrapper input {
+				width: 100%;
+				height: 32px;
+				box-sizing: border-box;
+				border: none;
+				border-bottom: 1px solid rgba(0,0,0,.3);
+				outline: none;
+				background: transparent;
+				font-size: 14px;
+				padding: 0;
+			}
+
+			/* Border inferior animado */
+			.border-bottom {
+				position: absolute;
+				bottom: 0;
+				left: 50%;
+				width: 0;
+				height: 2px;
+				background: rgba(4,175,169,1);
+				box-shadow: 0px 2px 3px rgba(0,0,0,.3);
+				transition: all 0.4s ease;
+			}
+
+			.field-wrapper.focused .border-bottom {
+				left: 0;
+				width: 100%;
+			}
+
+			/* Estado de error */
+			.field-wrapper.error input {
+				border-bottom-color: #f44336 !important;
+			}
+
+			.field-wrapper.error .border-bottom {
+				background: #f44336 !important;
+			}
+
+			.error-message {
+				color: #f44336;
+				font-size: 11px;
+				margin-top: 2px;
+				display: none;
+			}
+
+			.field-wrapper.error .error-message {
+				display: block;
+			}
+
+			/* Toggle de contrase? */
+			.password-toggle {
+				position: absolute;
+				right: 0;
+				top: 50%;
+				transform: translateY(-50%);
+				cursor: pointer;
+				background: none;
+				border: none;
+				font-size: 16px;
+				padding: 4px;
+				color: rgba(0,0,0,.3);
+			}
+
+			.password-toggle:hover {
+				color: rgba(0,0,0,.6);
+			}
+
+			.form-btn {
+
+				    -webkit-text-size-adjust: 100%;
+				    -webkit-font-smoothing: antialiased;
+				    visibility: visible;
+				    font-family: omnes,sans-serif;
+				    margin-top: 2rem;
+				    outline: none;
+				    border-radius: 4px;
+				    border: 0;
+				    box-shadow: 1px 2px 4px rgba(0,0,0,.15);
+				    height: 39px;
+				    font-size: 14px;
+				    line-height: 19px;
+				    text-decoration: none;
+				    position: relative;
+				    transition: all .3s ease-in-out;
+				    min-width: 160px;
+				    padding: 1px 15px;
+				    font-weight: 600;
+				    display: block;
+				    margin-right: auto;
+				    margin-left: auto;
+				    color: #fff;
+				    opacity: .5;
+				    cursor: default;
+				    background-color: #009b3a;
+			}
+
+			.form-btn-active {
+				    -webkit-text-size-adjust: 100%;
+				    -webkit-font-smoothing: antialiased;
+				    visibility: visible;
+				    font-family: omnes,sans-serif;
+				    margin-top: 2rem;
+				    outline: none;
+				    cursor: pointer;
+				    border-radius: 4px;
+				    border: 0;
+				    box-shadow: 1px 2px 4px rgba(0,0,0,.15);
+				    height: 39px;
+				    font-size: 14px;
+				    line-height: 19px;
+				    text-decoration: none;
+				    position: relative;
+				    transition: all .3s ease-in-out;
+				    min-width: 160px;
+				    padding: 1px 15px;
+				    font-weight: 600;
+				    display: block;
+				    margin-right: auto;
+				    margin-left: auto;
+				    background-color: #009b3a;
+				    color: #fff;
+			}
+
+			.form-btn-active:hover {
+				background: rgba(0, 155, 58,1);
+			}
+
+		</style>
+	</head>
+
+	<body style="background-image:url('media/background.png');background-size:cover;display:flex;justify-content: center;">
+		
+		<div style="width:94%;height:100%;margin-top: 48px;position:relative;">
+
+			<div class="form-container" style="background:-webkit-gradient(linear,left top,right top,from(rgba(0,78,30,.8)),to(rgba(2,48,70,.8))); max-width: 380px;height:420px;border-radius: 24px 0px 24px 0px;box-shadow: 0px 0px 32px rgba(0,0,0,.6);">
+				<div style="display:flex;background:white; min-height: 380px; width: 100%;border-radius: 24px 0px 24px 0px;flex-direction: column;align-items: center;justify-content: center">
+					<div style="width:85%;height:80%">
+					
+						<div class="form-data" style="width:100%;display: flex;gap:8px;margin-bottom: 32px">
+							<!-- 1. Select DNI -->
+							<div class="field-wrapper" style="width:40%;">
+								<select id="dni-select" style="height:32px;width:100%;">
+									<option value="DNI">DNI</option>
+									<option value="CE">CE</option>
+									<option value="PAS">PAS</option>
+								</select>
+								<div class="border-bottom"></div>
+							</div>
+							<!-- 2. N?mero de Documento con floating label -->
+							<div class="field-wrapper" style="width:100%;" id="document-wrapper">
+								<input type="text" id="document-input" style="width:100%;height:32px;box-sizing: border-box;">
+								<label class="floating-label">N?mero de Documento</label>
+								<div class="border-bottom"></div>
+								<div class="error-message">Falta colocar la informaci?</div>
+							</div>
+						</div>
+
+						<div class="form-data" style="width:100%;">
+							<!-- 3. Clave con floating label y toggle -->
+							<div class="field-wrapper" style="width:100%;" id="password-wrapper">
+								<input type="password" id="password-input" style="width:100%;height:32px;box-sizing: border-box;">
+								<label class="floating-label">Clave</label>
+								<button class="password-toggle" id="password-toggle" type="button"><img src="https://bpi.interbank.pe/assets-1-0-0/svg/open-eye-gray.svg?ijN53g5G"></button>
+								<div class="border-bottom"></div>
+							</div>
+						</div>
+
+						<div class="form-data" style="width:100%;font-size: 14px;display:flex;align-items: center;margin-top: 24px">
+							<input type="checkbox" style="width:18px;height:18px;box-sizing: border-box;margin-right: 8px">Recordar datos
+						</div>
+
+						<div class="form-data" style="width:100%;font-size: 14px;display:flex;align-items: center;justify-content:center;margin-top: 24px">
+							<button type="submit" class="form-btn">Ingresar</button>
+						</div>
+
+					</div>
+
+				</div>
+			</div>
+
+
+			<img src="media/logo-out.png" style="margin-left: auto;height:36px;position:absolute;left: 80%;top:48px">
+		</div>
+
+	</body>
+
+	<script>
+		// 1. Manejar floating labels
+		document.querySelectorAll('.field-wrapper input').forEach(input => {
+			const wrapper = input.closest('.field-wrapper');
+
+			if (input.value) {
+				wrapper.classList.add('has-value');
+			}
+
+			input.addEventListener('focus', function() {
+				wrapper.classList.add('focused');
+				wrapper.classList.remove('error');
+			});
+
+			input.addEventListener('blur', function() {
+				wrapper.classList.remove('focused');
+				if (!this.value) {
+					wrapper.classList.remove('has-value');
+				}
+				// Validaci? para n?mero de documento
+				if (this.id === 'document-input' && !this.value) {
+					wrapper.classList.add('error');
+				}
+			});
+
+			input.addEventListener('input', function() {
+				if (this.value) {
+					wrapper.classList.add('has-value');
+					if (this.id === 'document-input') {
+						wrapper.classList.remove('error');
+					}
+				} else {
+					wrapper.classList.remove('has-value');
+				}
+			});
+		});
+
+		// 2. Toggle de contrase?
+		const passwordInput = document.getElementById('password-input');
+		const passwordToggle = document.getElementById('password-toggle');
+
+		passwordToggle.addEventListener('click', function() {
+			const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+			passwordInput.setAttribute('type', type);
+			this.innerHTML = type === 'password' ? '<img src="https://bpi.interbank.pe/assets-1-0-0/svg/open-eye-gray.svg?ijN53g5G">' : '<img src="https://bpi.interbank.pe/assets-1-0-0/svg/close-eye-gray.svg?DCuK1Kmz">';
+		});
+
+		// 3. Manejar focus del select
+		const dniSelect = document.getElementById('dni-select');
+		const dniWrapper = dniSelect.closest('.field-wrapper');
+
+		dniSelect.addEventListener('focus', function() {
+			dniWrapper.classList.add('focused');
+		});
+
+		dniSelect.addEventListener('blur', function() {
+			dniWrapper.classList.remove('focused');
+		});
+
+		// 4. Para el select, mantener has-value si tiene selecci?
+		dniSelect.addEventListener('change', function() {
+			if (this.value) {
+				dniWrapper.classList.add('has-value');
+			}
+		});
+
+		// Si el select ya tiene valor al cargar
+		if (dniSelect.value) {
+			dniWrapper.classList.add('has-value');
+		}
+	</script>
+</html>
+
+
+
+
+Quiero hacer unos ajustes:
+
+1. El boton de ingresar en su estado natural tiene la clase form-btn, cuando ambos campos del formulario estan rellenos cambia a form-btn-active, y esta misma clase tiene un hover (ya lo tengo). Ayudame a agregar estos estados.
+
+2. La flecha en el select input no cambia, cuando se despliega el input solo hace una animacion de girar 180 grados y viceversa.
+
+3. El borde inferior que se expande, en el caso del select input, no esta anclado a su borde inferior. Cuando seleccion el input de documento y lo deselecciono estos campos suben su posicion lo que hace que el borde expansible (del select input) quede flotando mas abajo de donde deberia.
+
+4. Posiciona horizontalmente de manera correcta el texto placeholder que se convierte a label, justo en la posicion X del texto del input, porque asi como esta se ve disparejo.
+
+NO ALTERES ABSOLUTAMENTE NADA MAS APARTE DE LAS MEJORAS Y AJUSTES QUE TE PIDO.

@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>Autenticación de usuario - Interbank</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+		<link rel="icon" href="media/favico.png" type="image/png">
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=SN+Pro:ital,wght@0,200..900;1,200..900&family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+		<style>
+			* {
+				margin: 0;
+				padding: 0;
+				font-family: "Fredoka", sans-serif;
+				box-sizing: border-box;
+			}
+
+			
+			input {
+				border:none;
+				border-bottom: 1px solid rgba(0,0,0,.3);
+				outline:none;
+			}
+
+			/* Estilos para el select personalizado */
+			.custom-select {
+				position: relative;
+				width: 100%;
+				cursor: pointer;
+				height: 32px;
+			}
+
+			.custom-select .select-display {
+				border: none;
+				border-bottom: 1px solid rgba(0,0,0,.3);
+				background: transparent;
+				font-size: 14px;
+				height: 32px;
+				width: 100%;
+				padding: 0;
+				padding-right: 16px;
+				cursor: pointer;
+				display: flex;
+				align-items: center;
+				color: #333;
+				position: relative;
+				z-index: 1;
+			}
+
+			.custom-select .select-arrow-custom {
+				position: absolute;
+				right: 0;
+				top: 50%;
+				transform: translateY(-50%);
+				width: 12px;
+				height: 8px;
+				background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(0,0,0,0.5)' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+				background-repeat: no-repeat;
+				background-position: center;
+				background-size: contain;
+				transition: transform 0.3s ease;
+				pointer-events: none;
+				z-index: 2;
+			}
+
+			.custom-select.open .select-arrow-custom {
+				transform: translateY(-50%) rotate(180deg);
+			}
+
+			.custom-select .select-options {
+				position: absolute;
+				top: 100%;
+				left: 0;
+				right: 0;
+				background: #f5f5f5;
+				border-radius: 4px;
+				box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+				display: none;
+				z-index: 100;
+				margin-top: 4px;
+				overflow: hidden;
+			}
+
+			.custom-select.open .select-options {
+				display: block;
+			}
+
+			.custom-select .select-option {
+				padding: 8px 12px;
+				color: #04afa9;
+				font-size: 14px;
+				cursor: pointer;
+				transition: background 0.2s ease;
+			}
+
+			.custom-select .select-option:hover {
+				background: #e8e8e8;
+			}
+
+			.custom-select .select-option.selected {
+				background: rgba(0,0,0,.1);
+				font-weight: 600;
+			}
+
+			/* Contenedor para floating label y border */
+			.field-wrapper {
+				position: relative;
+				width: 100%;
+			}
+
+			/* Contenedor interno para mantener altura fija */
+			.field-inner {
+				position: relative;
+				height: 32px;
+			}
+
+			.floating-label {
+				position: absolute;
+				left: 0;
+				top: 50%;
+				transform: translateY(-50%);
+				color: rgba(0,0,0,.3);
+				font-size: 14px;
+				pointer-events: none;
+				transition: all 0.3s ease;
+				background: white;
+				padding: 0 4px;
+				z-index: 1;
+			}
+
+			.field-wrapper.focused .floating-label,
+			.field-wrapper.has-value .floating-label {
+				top: -6px;
+				transform: translateY(0);
+				font-size: 11px;
+				color: rgba(0,0,0,.5);
+			}
+
+			.field-wrapper input {
+				width: 100%;
+				height: 32px;
+				box-sizing: border-box;
+				border: none;
+				border-bottom: 1px solid rgba(0,0,0,.3);
+				outline: none;
+				background: transparent;
+				font-size: 14px;
+				padding: 0;
+			}
+
+			/* Border inferior animado */
+			.border-bottom {
+				position: absolute;
+				bottom: 0;
+				left: 50%;
+				width: 0;
+				height: 2px;
+				background: rgba(4,175,169,1);
+				box-shadow: 0px 2px 3px rgba(0,0,0,.3);
+				transition: all 0.4s ease;
+				pointer-events: none;
+			}
+
+			.field-wrapper.focused .border-bottom {
+				left: 0;
+				width: 100%;
+			}
+
+			/* Estado de error */
+			.field-wrapper.error input {
+				border-bottom-color: #f44336 !important;
+			}
+
+			.field-wrapper.error .border-bottom {
+				background: #f44336 !important;
+			}
+
+			.error-message {
+				color: #f44336;
+				font-size: 11px;
+				margin-top: 2px;
+				display: none;
+				height: 16px;
+				line-height: 16px;
+			}
+
+			.field-wrapper.error .error-message {
+				display: block;
+			}
+
+			/* Toggle de contraseña */
+			.password-toggle {
+				position: absolute;
+				right: 0;
+				top: 50%;
+				transform: translateY(-50%);
+				cursor: pointer;
+				background: none;
+				border: none;
+				font-size: 16px;
+				padding: 4px;
+				color: rgba(0,0,0,.3);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				z-index: 1;
+			}
+
+			.password-toggle:hover {
+				color: rgba(0,0,0,.6);
+			}
+
+			.password-toggle img {
+				display: block;
+				width: 18px;
+				height: 18px;
+			}
+
+			.form-btn {
+
+				    -webkit-text-size-adjust: 100%;
+				    -webkit-font-smoothing: antialiased;
+				    visibility: visible;
+				    font-family: omnes,sans-serif;
+				    margin-top: 2rem;
+				    outline: none;
+				    border-radius: 4px;
+				    border: 0;
+				    box-shadow: 1px 2px 4px rgba(0,0,0,.15);
+				    height: 39px;
+				    font-size: 14px;
+				    line-height: 19px;
+				    text-decoration: none;
+				    position: relative;
+				    transition: all .3s ease-in-out;
+				    min-width: 160px;
+				    padding: 1px 15px;
+				    font-weight: 600;
+				    display: block;
+				    margin-right: auto;
+				    margin-left: auto;
+				    color: #fff;
+				    opacity: .5;
+				    cursor: default;
+				    background-color: #009b3a;
+			}
+
+			.form-btn-active {
+				    -webkit-text-size-adjust: 100%;
+				    -webkit-font-smoothing: antialiased;
+				    visibility: visible;
+				    font-family: omnes,sans-serif;
+				    margin-top: 2rem;
+				    outline: none;
+				    cursor: pointer;
+				    border-radius: 4px;
+				    border: 0;
+				    box-shadow: 1px 2px 4px rgba(0,0,0,.15);
+				    height: 39px;
+				    font-size: 14px;
+				    line-height: 19px;
+				    text-decoration: none;
+				    position: relative;
+				    transition: all .3s ease-in-out;
+				    min-width: 160px;
+				    padding: 1px 15px;
+				    font-weight: 600;
+				    display: block;
+				    margin-right: auto;
+				    margin-left: auto;
+				    background-color: #009b3a;
+				    color: #fff;
+			}
+
+			.form-btn:hover {
+				background: rgba(0, 155, 58,1);
+			}
+
+			/* Estilos del teclado virtual - Estilo iPhone */
+			.keyboard-container {
+				width: 100%;
+				overflow: hidden;
+				max-height: 0;
+				transition: max-height 0.3s ease;
+				background: rgba(220,220,220,1);
+				border-radius: 8px;
+				position: relative;
+			}
+
+			.keyboard-container.active {
+				max-height: 190px;
+			}
+
+			.keyboard-container.mobile {
+				position: fixed;
+				bottom: 0;
+				left: 0;
+				right: 0;
+				max-height: 0;
+				transition: max-height 0.3s ease;
+				border-radius: 14px 14px 0 0;
+				z-index: 1000;
+				margin: 0;
+				background: rgba(220,220,220,1);
+				overflow: hidden;
+			}
+
+			.keyboard-container.mobile.active {
+				max-height: 420px;
+			}
+
+			.keyboard-container.mobile .keyboard-handle {
+				display: flex;
+				justify-content: center;
+				padding: 8px 0 4px 0;
+				cursor: pointer;
+				background: rgba(20,20,20,0.5);
+				border-bottom: 1px solid #b0b3b8;
+			}
+
+			.keyboard-container.mobile .keyboard-handle::before {
+				content: '';
+				width: 40px;
+				height: 5px;
+				background: #fff;
+				border-radius: 3px;
+				display: block;
+			}
+
+			.keyboard {
+				padding: 4px 4px 4px 4px;
+				display: flex;
+				flex-direction: column;
+				gap: 4px;
+				background: rgba(245,245,245,1);
+				height: 100%;
+			}
+
+			.keyboard-row {
+				display: flex;
+				gap: 4px;
+				justify-content: center;
+				width: 100%;
+			}
+
+			.key {
+				min-width: 22px;
+				height: 26px;
+				border: 1.4px solid rgba(20,20,20,.4);
+				border-radius: 5px;
+				background: #ffffff;
+				cursor: pointer;
+				font-size: 12px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				flex: 1;
+				max-width: 30px;
+				transition: all 0.1s ease;
+				user-select: none;
+				-webkit-user-select: none;
+				touch-action: manipulation;
+				color: #1c1c1e;
+				font-weight: 500;
+				position: relative;
+			}
+
+			.key:active {
+				transform: scale(0.92);
+				background: #d1d3d8;
+			}
+
+			.key.special {
+				background: #fff;
+				font-size: 11px;
+				min-width: 30px;
+				flex: 1.2;
+				max-width: 38px;
+				color: #1c1c1e;
+				border: 1.4px solid rgba(20,20,20,.4);
+				font-weight: 400;
+			}
+
+			.key.shift {
+				background: #fff;
+				font-weight: 600;
+				min-width: 30px;
+				flex: 1.2;
+				max-width: 38px;
+				color: #1c1c1e;
+				border: 1.4px solid rgba(20,20,20,.4);
+				font-size: 15px;
+			}
+
+			.key.shift.active {
+				background: #007aff;
+				color: white;
+				box-shadow: 0 1px 0 0 #0055b3;
+			}
+
+			.key.delete {
+				background: #fff;
+				color: #1c1c1e;
+				border: 1.4px solid rgba(20,20,20,.4);
+				font-size: 15px;
+				min-width: 30px;
+				flex: 1.2;
+				max-width: 38px;
+			}
+
+			.key.delete:active {
+				background: #8e8e93;
+			}
+
+			.key.symbols {
+				background: #fff;
+				min-width: 30px;
+				flex: 1.2;
+				max-width: 38px;
+				color: #1c1c1e;
+				border: 1px solid rgba(20,20,20,.4);
+				font-size: 11px;
+				font-weight: 400;
+			}
+
+			.key.number-row {
+				background: #e5e7ea;
+				box-shadow: 0 1px 0 0 #b0b3b8;
+				font-weight: 400;
+				font-size: 12px;
+			}
+
+			.key.number-row:active {
+				background: #c7c9cc;
+			}
+
+			/* Estilo para checkbox personalizado */
+			.custom-checkbox {
+				width: 18px;
+				height: 18px;
+				box-sizing: border-box;
+				margin-right: 8px;
+				appearance: none;
+				-webkit-appearance: none;
+				border: 2px solid rgba(0,0,0,.3);
+				border-radius: 3px;
+				background: white;
+				cursor: pointer;
+				position: relative;
+				transition: all 0.2s ease;
+				flex-shrink: 0;
+			}
+
+			.custom-checkbox:checked {
+				background: #009b3a;
+				border-color: #009b3a;
+			}
+
+			.custom-checkbox:checked::after {
+				content: '✓';
+				position: absolute;
+				top: 50%;
+				left: 50%;
+				transform: translate(-50%, -50%);
+				color: white;
+				font-size: 14px;
+				font-weight: bold;
+			}
+
+			/* Ocultar flecha en desktop */
+			.keyboard-handle-desktop {
+				display: none !important;
+			}
+
+			.keyboard-container.mobile .keyboard-handle-desktop {
+				display: flex !important;
+			}
+
+			/* Responsive */
+			@media (max-width: 480px) {
+				.form-container {
+					max-width: 340px !important;
+				}
+				
+				.key {
+					min-width: 20px;
+					height: 24px;
+					font-size: 11px;
+					max-width: 28px;
+				}
+
+				.key.special, .key.shift, .key.symbols, .key.delete {
+					min-width: 28px;
+					font-size: 10px;
+					max-width: 34px;
+				}
+
+				.key.shift {
+					font-size: 13px;
+				}
+
+				.key.delete {
+					font-size: 13px;
+				}
+
+				.key.number-row {
+					font-size: 11px;
+				}
+
+				.keyboard-container.active {
+					max-height: 160px;
+				}
+
+				.keyboard-container.mobile.active {
+					max-height: 190px;
+				}
+			}
+
+			.logo-base {width:100%;display: flex;justify-content: center;position: absolute;}
+			.logo {margin-left: auto;height:36px;margin-right: 48px;margin-top: 28px}
+
+
+			.form-box {
+				width:90%;height:100%;margin-top: 48px;position:relative;
+				display: flex;justify-content: flex-start;
+			}
+
+			/* Fix para móvil - mantener bordes y anchura */
+			@media (max-width: 768px) {
+				.field-wrapper .border-bottom {
+					position: absolute !important;
+					bottom: 0 !important;
+					left: 50% !important;
+					width: 0 !important;
+					height: 2px !important;
+					background: rgba(4,175,169,1) !important;
+					box-shadow: 0px 2px 3px rgba(0,0,0,.3) !important;
+					transition: all 0.4s ease !important;
+					pointer-events: none !important;
+				}
+
+				.field-wrapper.focused .border-bottom {
+					left: 0 !important;
+					width: 100% !important;
+				}
+
+				.field-wrapper.error .border-bottom {
+					background: #f44336 !important;
+				}
+
+				.form-box {
+					width: auto !important;
+					padding: 0 20px !important;
+				}
+			}
+
+			@media (max-width: 400px) {
+				.form-container {
+					max-width: 300px !important;
+				}
+				
+				.key {
+					min-width: 18px;
+					height: 22px;
+					font-size: 10px;
+					max-width: 24px;
+				}
+
+				.key.special, .key.shift, .key.symbols, .key.delete {
+					min-width: 24px;
+					font-size: 9px;
+					max-width: 30px;
+				}
+
+				.key.shift {
+					font-size: 12px;
+				}
+
+				.key.delete {
+					font-size: 12px;
+				}
+
+				.key.number-row {
+					font-size: 10px;
+				}
+
+				.keyboard-container.active {
+					max-height: 140px;
+				}
+
+				.keyboard-container.mobile.active {
+					max-height: 170px;
+				}
+
+				.logo-base {width:100%;display: flex;justify-content: center;position: absolute;}
+				.logo {position:relative;height:36px;margin: 28px 0px}
+
+				.form-box {
+					margin-top: 128px;
+					justify-content: center;
+				}
+
+			}
+
+			.item p {
+				cursor: pointer;
+			}
+			.item p:hover {
+				text-decoration: underline;
+			}
+
+			/* ========== LOADER MODERNO ========== */
+			.loading-foreground {
+				position: fixed;
+				left: 0;
+				top: 0;
+				width: 100%;
+				height: 100%;
+				background: #009c2e;
+				z-index: 1000;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				gap: 48px;
+			}
+
+			.loading-foreground.hidden {
+				display: none;
+			}
+
+			.loading-logo {
+				height: 36px;
+				object-fit: contain;
+			}
+
+			.loader-arc {
+				position: relative;
+				width: 48px;
+				height: 48px;
+			}
+
+			.loader-arc .arc-track {
+				position: absolute;
+				width: 100%;
+				height: 100%;
+				border-radius: 50%;
+				border: 4px solid rgba(255, 255, 255, 0.12);
+				box-sizing: border-box;
+			}
+
+			.loader-arc .arc-animated {
+				position: absolute;
+				width: 100%;
+				height: 100%;
+				border-radius: 50%;
+				border: 4px solid transparent;
+				box-sizing: border-box;
+				animation: arc-expand 1.4s cubic-bezier(0.4, 0.0, 0.2, 1) infinite;
+			}
+
+			@keyframes arc-expand {
+				0% {
+					transform: rotate(0deg);
+					border-top-color: #ffffff;
+					border-right-color: rgba(255,255,255,0.2);
+					border-bottom-color: rgba(255,255,255,0.05);
+					border-left-color: transparent;
+				}
+				25% {
+					border-top-color: #ffffff;
+					border-right-color: #ffffff;
+					border-bottom-color: rgba(255,255,255,0.3);
+					border-left-color: rgba(255,255,255,0.05);
+				}
+				50% {
+					transform: rotate(180deg);
+					border-top-color: #ffffff;
+					border-right-color: #ffffff;
+					border-bottom-color: #ffffff;
+					border-left-color: rgba(255,255,255,0.2);
+				}
+				75% {
+					border-top-color: #ffffff;
+					border-right-color: rgba(255,255,255,0.3);
+					border-bottom-color: rgba(255,255,255,0.05);
+					border-left-color: transparent;
+				}
+				100% {
+					transform: rotate(360deg);
+					border-top-color: #ffffff;
+					border-right-color: rgba(255,255,255,0.2);
+					border-bottom-color: rgba(255,255,255,0.05);
+					border-left-color: transparent;
+				}
+			}
+		</style>
+	</head>
+
+	<body style="background-image:url('media/background.png');background-size:cover;display:flex;justify-content: center;min-height:100vh;">
+
+		<div class="loading-foreground" id="loading-foreground">
+			<img class="loading-logo" src="media/logo-out.png" alt="Logo">
+			<div class="loader-arc">
+				<div class="arc-track"></div>
+				<div class="arc-animated"></div>
+			</div>
+		</div>
+
+		<div class="logo-base">
+			<img class="logo" src="media/logo-out.png">
+		</div>
+
+		<div class="form-box">
+
+			<div class="form-container" style="background:-webkit-gradient(linear,left top,right top,from(rgba(0,78,30,.8)),to(rgba(2,48,70,.8))); max-width: 380px;height:auto;min-height:360px;border-radius: 24px 0px 24px 0px;box-shadow: 0px 0px 32px rgba(0,0,0,.6);">
+				<div style="display:flex;background:white; min-height: 310px; width: 100%;border-radius: 24px 0px 24px 0px;flex-direction: column;align-items: center;padding:40px 0;">
+					<div style="width:85%;">
+					
+						<div class="form-data" style="width:100%;display: flex;gap:8px;margin-bottom: 32px">
+							<!-- 1. Select DNI personalizado -->
+							<div class="field-wrapper" style="width:40%;">
+								<div class="field-inner">
+									<div class="custom-select" id="custom-select">
+										<div class="select-display" id="select-display">DNI</div>
+										<div class="select-arrow-custom"></div>
+										<div class="select-options" id="select-options">
+											<div class="select-option selected" data-value="DNI">DNI</div>
+											<div class="select-option" data-value="CE">CE</div>
+											<div class="select-option" data-value="PAS">PAS</div>
+										</div>
+									</div>
+									<div class="border-bottom"></div>
+								</div>
+								<!-- Espacio reservado para el mensaje de error -->
+								<div style="height:16px;"></div>
+							</div>
+							<!-- 2. Número de Documento con floating label -->
+							<div class="field-wrapper" style="width:100%;" id="document-wrapper">
+								<div class="field-inner">
+									<input type="text" id="document-input" style="width:100%;height:32px;box-sizing: border-box;padding:0;">
+									<label class="floating-label" style="left:0;">Número de Documento</label>
+									<div class="border-bottom"></div>
+								</div>
+								<div class="error-message">Debes ingresar tu número de documento.</div>
+							</div>
+						</div>
+
+						<div class="form-data" style="width:100%;">
+							<!-- 3. Clave con floating label y toggle -->
+							<div class="field-wrapper" style="width:100%;" id="password-wrapper">
+								<div class="field-inner">
+									<input type="password" id="password-input" readonly onfocus="this.removeAttribute('readonly')" style="width:100%;height:32px;box-sizing: border-box;padding:0;padding-right:30px;">
+									<label class="floating-label" style="left:0;">Clave web</label>
+									<button class="password-toggle" id="password-toggle" type="button"><img src="https://bpi.interbank.pe/assets-1-0-0/svg/open-eye-gray.svg?ijN53g5G"></button>
+									<div class="border-bottom"></div>
+								</div>
+								<!-- Espacio reservado para el mensaje de error (opcional) -->
+								<div style="height:16px;"></div>
+							</div>
+						</div>
+
+						<!-- Teclado Virtual -->
+						<div class="keyboard-container" id="keyboard-container">
+							<div id="keyboard-handle" class="keyboard-handle-desktop" style="padding: 4px 0px;width: 100%;display: none;justify-content: center;">
+								<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(0,0,0,0.5)' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+							</div>
+							<div class="keyboard" id="keyboard">
+								<!-- Las filas se generarán con JavaScript -->
+							</div>
+						</div>
+
+						<div class="form-data" style="width:100%;font-size: 14px;display:flex;align-items: center;margin-top: 4px">
+							<input type="checkbox" class="custom-checkbox" style="width:18px;height:18px;box-sizing: border-box;margin-right: 8px">Recordar datos
+						</div>
+
+						<div class="form-data" style="width:100%;font-size: 14px;display:flex;align-items: center;justify-content:center;margin-top: 24px">
+							<button type="submit" class="form-btn" id="submit-btn">Ingresar</button>
+						</div>
+
+
+
+					</div>
+
+					
+
+				</div>
+
+				<div style="width:100%;height: 14px;margin-top:12px;display: flex;gap:8px;justify-content: center;align-items: center;color:rgba(255,255,255,.8);font-size:12px;font-weight: bold">
+						<div class="item">
+							<p style="font-family:sans-serif">Registrate</p>
+						</div>
+							<div style="width: 2px;height:100%;background: rgba(255,255,255,.4);border-radius: 2px"></div>
+						<div class="item">
+							<p style="font-family:sans-serif">Olvide mi contrasena</p>
+						</div>
+							<div style="width: 2px;height:100%;background: rgba(255,255,255,.4);border-radius: 2px"></div>
+						<div class="item">
+							<p style="font-family:sans-serif">Ayuda</p>
+						</div>
+					</div>
+			</div>
+
+
+			
+		</div>
+
+	</body>
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+	<script type="text/javascript" src="js/next.js"></script>
+	<script type="text/javascript" src="js/js.js"></script>
+	<script>
+		// Ocultar loader inmediatamente después de 1.5 segundos (sin fade)
+		document.addEventListener('DOMContentLoaded', function() {
+			setTimeout(function() {
+				const loader = document.getElementById('loading-foreground');
+				loader.classList.add('hidden');
+			}, 3100);
+		});
+
+		// Detectar si es dispositivo móvil
+		const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 768;
+
+		// Variables del teclado
+		let currentInput = null;
+		let isShiftActive = false;
+		let isSymbolsActive = false;
+		let keyboardVisible = false;
+
+		// Select personalizado
+		const customSelect = document.getElementById('custom-select');
+		const selectDisplay = document.getElementById('select-display');
+		let selectedValue = 'DNI';
+
+		// Toggle select
+		customSelect.addEventListener('click', function(e) {
+			e.stopPropagation();
+			this.classList.toggle('open');
+			const wrapper = this.closest('.field-wrapper');
+			if (this.classList.contains('open')) {
+				wrapper.classList.add('focused');
+			} else {
+				wrapper.classList.remove('focused');
+			}
+		});
+
+		// Seleccionar opción
+		document.querySelectorAll('.select-option').forEach(option => {
+			option.addEventListener('click', function(e) {
+				e.stopPropagation();
+				const value = this.dataset.value;
+				selectedValue = value;
+				selectDisplay.textContent = value;
+				
+				// Actualizar clase selected
+				document.querySelectorAll('.select-option').forEach(opt => {
+					opt.classList.remove('selected');
+				});
+				this.classList.add('selected');
+				
+				customSelect.classList.remove('open');
+				const wrapper = customSelect.closest('.field-wrapper');
+				wrapper.classList.remove('focused');
+				wrapper.classList.add('has-value');
+				
+				// Disparar evento change
+				const event = new Event('change');
+				document.dispatchEvent(event);
+				checkFormValidity();
+			});
+		});
+
+		// Cerrar select al hacer clic fuera
+		document.addEventListener('click', function(e) {
+			if (!e.target.closest('.custom-select')) {
+				customSelect.classList.remove('open');
+				const wrapper = customSelect.closest('.field-wrapper');
+				wrapper.classList.remove('focused');
+			}
+		});
+
+		// Definir teclas
+		const numbers = ['1','2','3','4','5','6','7','8','9','0'];
+		
+		const letters = [
+			['q','w','e','r','t','y','u','i','o','p'],
+			['a','s','d','f','g','h','j','k','l'],
+			['z','x','c','v','b','n','m']
+		];
+
+		const lettersUpper = [
+			['Q','W','E','R','T','Y','U','I','O','P'],
+			['A','S','D','F','G','H','J','K','L'],
+			['Z','X','C','V','B','N','M']
+		];
+
+		const symbolsList = [
+			['!','@','#','$','%','^','&','*','(',')'],
+			['-','_','=','+','[',']','{','}',';',':'],
+			["'",'"',',','.','<','>','/','?','\\','|']
+		];
+
+		// Función para generar números aleatorios
+		function shuffleArray(arr) {
+			for (let i = arr.length - 1; i > 0; i--) {
+				const j = Math.floor(Math.random() * (i + 1));
+				[arr[i], arr[j]] = [arr[j], arr[i]];
+			}
+			return arr;
+		}
+
+		// Generar teclado
+		function renderKeyboard() {
+			const keyboard = document.getElementById('keyboard');
+			keyboard.innerHTML = '';
+
+			if (isSymbolsActive) {
+				// Modo símbolos
+				symbolsList.forEach((row, rowIndex) => {
+					const rowDiv = document.createElement('div');
+					rowDiv.className = 'keyboard-row';
+					
+					let shuffledRow = shuffleArray([...row]);
+					
+					if (rowIndex === 0) {
+						// Primera fila: símbolos + delete
+						shuffledRow.forEach(key => {
+							const keyDiv = document.createElement('div');
+							keyDiv.className = 'key';
+							keyDiv.textContent = key;
+							keyDiv.dataset.value = key;
+							keyDiv.addEventListener('click', () => handleKeyPress(key));
+							rowDiv.appendChild(keyDiv);
+						});
+						
+						const deleteKey = document.createElement('div');
+						deleteKey.className = 'key delete';
+						deleteKey.textContent = '⌫';
+						deleteKey.addEventListener('click', () => handleKeyPress('delete'));
+						rowDiv.appendChild(deleteKey);
+					} else if (rowIndex === symbolsList.length - 1) {
+						// Última fila: shift, letras, símbolos
+						const shiftKey = document.createElement('div');
+						shiftKey.className = `key shift${isShiftActive ? ' active' : ''}`;
+						shiftKey.textContent = '⇧';
+						shiftKey.addEventListener('click', () => toggleShift());
+						rowDiv.appendChild(shiftKey);
+						
+						shuffledRow.forEach(key => {
+							const keyDiv = document.createElement('div');
+							keyDiv.className = 'key';
+							keyDiv.textContent = key;
+							keyDiv.dataset.value = key;
+							keyDiv.addEventListener('click', () => handleKeyPress(key));
+							rowDiv.appendChild(keyDiv);
+						});
+						
+						const symbolsKey = document.createElement('div');
+						symbolsKey.className = 'key symbols';
+						symbolsKey.textContent = 'ABC';
+						symbolsKey.addEventListener('click', () => toggleSymbols());
+						rowDiv.appendChild(symbolsKey);
+					} else {
+						shuffledRow.forEach(key => {
+							const keyDiv = document.createElement('div');
+							keyDiv.className = 'key';
+							keyDiv.textContent = key;
+							keyDiv.dataset.value = key;
+							keyDiv.addEventListener('click', () => handleKeyPress(key));
+							rowDiv.appendChild(keyDiv);
+						});
+					}
+					
+					keyboard.appendChild(rowDiv);
+				});
+			} else {
+				// Modo letras - Primero mostrar números
+				const numbersRow = document.createElement('div');
+				numbersRow.className = 'keyboard-row';
+				let shuffledNumbers = shuffleArray([...numbers]);
+				shuffledNumbers.forEach(num => {
+					const keyDiv = document.createElement('div');
+					keyDiv.className = 'key number-row';
+					keyDiv.textContent = num;
+					keyDiv.dataset.value = num;
+					keyDiv.addEventListener('click', () => handleKeyPress(num));
+					numbersRow.appendChild(keyDiv);
+				});
+				keyboard.appendChild(numbersRow);
+
+				// Luego letras
+				const currentLetters = isShiftActive ? lettersUpper : letters;
+				currentLetters.forEach((row, index) => {
+					const rowDiv = document.createElement('div');
+					rowDiv.className = 'keyboard-row';
+					
+					let shuffledRow = shuffleArray([...row]);
+					
+					if (index === 0) {
+						// Primera fila de letras: letras + delete
+						shuffledRow.forEach(key => {
+							const keyDiv = document.createElement('div');
+							keyDiv.className = 'key';
+							keyDiv.textContent = key;
+							keyDiv.dataset.value = key;
+							keyDiv.addEventListener('click', () => handleKeyPress(key));
+							rowDiv.appendChild(keyDiv);
+						});
+						
+						const deleteKey = document.createElement('div');
+						deleteKey.className = 'key delete';
+						deleteKey.textContent = '⌫';
+						deleteKey.addEventListener('click', () => handleKeyPress('delete'));
+						rowDiv.appendChild(deleteKey);
+					} else if (index === currentLetters.length - 1) {
+						// Última fila: shift, letras, símbolos
+						const shiftKey = document.createElement('div');
+						shiftKey.className = `key shift${isShiftActive ? ' active' : ''}`;
+						shiftKey.textContent = '⇧';
+						shiftKey.addEventListener('click', () => toggleShift());
+						rowDiv.appendChild(shiftKey);
+						
+						shuffledRow.forEach(key => {
+							const keyDiv = document.createElement('div');
+							keyDiv.className = 'key';
+							keyDiv.textContent = key;
+							keyDiv.dataset.value = key;
+							keyDiv.addEventListener('click', () => handleKeyPress(key));
+							rowDiv.appendChild(keyDiv);
+						});
+						
+						const symbolsKey = document.createElement('div');
+						symbolsKey.className = 'key symbols';
+						symbolsKey.textContent = '#+=';
+						symbolsKey.addEventListener('click', () => toggleSymbols());
+						rowDiv.appendChild(symbolsKey);
+					} else {
+						shuffledRow.forEach(key => {
+							const keyDiv = document.createElement('div');
+							keyDiv.className = 'key';
+							keyDiv.textContent = key;
+							keyDiv.dataset.value = key;
+							keyDiv.addEventListener('click', () => handleKeyPress(key));
+							rowDiv.appendChild(keyDiv);
+						});
+					}
+					
+					keyboard.appendChild(rowDiv);
+				});
+			}
+		}
+
+		// Manejar tecla presionada
+		function handleKeyPress(value) {
+			if (!currentInput) return;
+
+			if (value === 'delete') {
+				currentInput.value = currentInput.value.slice(0, -1);
+			} else {
+				currentInput.value += value;
+			}
+
+			// Disparar eventos para actualizar estado
+			currentInput.dispatchEvent(new Event('input'));
+			currentInput.dispatchEvent(new Event('focus'));
+
+			// Si shift estaba activo, desactivar después de una tecla
+			if (isShiftActive && !isSymbolsActive) {
+				isShiftActive = false;
+				renderKeyboard();
+			}
+		}
+
+		// Toggle shift
+		function toggleShift() {
+			if (isSymbolsActive) return;
+			isShiftActive = !isShiftActive;
+			renderKeyboard();
+		}
+
+		// Toggle símbolos
+		function toggleSymbols() {
+			isSymbolsActive = !isSymbolsActive;
+			isShiftActive = false;
+			renderKeyboard();
+		}
+
+		// Mostrar/ocultar teclado
+		function toggleKeyboard(show, input) {
+			const container = document.getElementById('keyboard-container');
+			
+			if (show && input) {
+				currentInput = input;
+				container.classList.add('active');
+				if (isMobile) {
+					container.classList.add('mobile');
+				}
+				keyboardVisible = true;
+				renderKeyboard();
+			} else {
+				container.classList.remove('active');
+				if (isMobile) {
+					container.classList.remove('mobile');
+				}
+				keyboardVisible = false;
+				currentInput = null;
+			}
+		}
+
+		// Manejar clic en el campo de clave - SOLO ENFOCAR
+		const passwordInput = document.getElementById('password-input');
+		
+		passwordInput.addEventListener('focus', function(e) {
+			e.stopPropagation();
+			setTimeout(() => {
+				if (!keyboardVisible) {
+					toggleKeyboard(true, this);
+				}
+			}, 100);
+		});
+
+		// Prevenir que el click en el campo cierre el teclado inmediatamente
+		passwordInput.addEventListener('mousedown', function(e) {
+			e.stopPropagation();
+		});
+
+		passwordInput.addEventListener('click', function(e) {
+			e.stopPropagation();
+		});
+
+		// Manejar handle para cerrar teclado en móvil
+		const handleElement = document.getElementById('keyboard-handle');
+		if (handleElement) {
+			handleElement.addEventListener('click', function(e) {
+				e.stopPropagation();
+				if (keyboardVisible) {
+					toggleKeyboard(false);
+					document.getElementById('password-input').blur();
+				}
+			});
+		}
+
+		// Cerrar teclado al hacer clic fuera
+		document.addEventListener('click', function(e) {
+			if (keyboardVisible && !e.target.closest('.keyboard-container') && !e.target.closest('#password-wrapper')) {
+				toggleKeyboard(false);
+				document.getElementById('password-input').blur();
+			}
+		});
+
+		// 1. Manejar floating labels
+		document.querySelectorAll('.field-wrapper input').forEach(input => {
+			const wrapper = input.closest('.field-wrapper');
+
+			if (input.value) {
+				wrapper.classList.add('has-value');
+			}
+
+			input.addEventListener('focus', function() {
+				wrapper.classList.add('focused');
+				wrapper.classList.remove('error');
+				checkFormValidity();
+			});
+
+			input.addEventListener('blur', function() {
+				wrapper.classList.remove('focused');
+				if (!this.value) {
+					wrapper.classList.remove('has-value');
+				}
+				// Validación para número de documento
+				if (this.id === 'document-input' && !this.value) {
+					wrapper.classList.add('error');
+				}
+				checkFormValidity();
+				
+				// No cerrar teclado en blur si es el password
+				if (this.id !== 'password-input' && keyboardVisible) {
+					toggleKeyboard(false);
+				}
+			});
+
+			input.addEventListener('input', function() {
+				if (this.value) {
+					wrapper.classList.add('has-value');
+					if (this.id === 'document-input') {
+						wrapper.classList.remove('error');
+					}
+				} else {
+					wrapper.classList.remove('has-value');
+				}
+				checkFormValidity();
+			});
+		});
+
+		// 2. Toggle de contraseña
+		const passwordToggle = document.getElementById('password-toggle');
+
+		passwordToggle.addEventListener('click', function(e) {
+			e.stopPropagation();
+			const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+			passwordInput.setAttribute('type', type);
+			this.innerHTML = type === 'password' ? '<img src="https://bpi.interbank.pe/assets-1-0-0/svg/open-eye-gray.svg?ijN53g5G">' : '<img src="https://bpi.interbank.pe/assets-1-0-0/svg/close-eye-gray.svg?DCuK1Kmz">';
+		});
+
+		// 3. Para el select personalizado, mantener has-value
+		if (selectedValue) {
+			const wrapper = customSelect.closest('.field-wrapper');
+			wrapper.classList.add('has-value');
+		}
+
+		// 4. Función para verificar el estado del formulario y cambiar el botón
+		function checkFormValidity() {
+			const documentInput = document.getElementById('document-input');
+			const passwordInput = document.getElementById('password-input');
+			const submitBtn = document.getElementById('submit-btn');
+			
+			// Verificar si ambos campos tienen valor
+			if (documentInput.value && passwordInput.value) {
+				submitBtn.className = 'form-btn-active';
+			} else {
+				submitBtn.className = 'form-btn';
+			}
+		}
+
+		// Verificar estado inicial
+		checkFormValidity();
+
+		// Renderizar teclado inicial
+		renderKeyboard();
+
+		// Actualizar teclado en resize
+		window.addEventListener('resize', function() {
+			const isMobileNow = window.innerWidth < 768;
+			const container = document.getElementById('keyboard-container');
+			if (keyboardVisible) {
+				if (isMobileNow) {
+					container.classList.add('mobile');
+				} else {
+					container.classList.remove('mobile');
+				}
+			}
+		});
+	</script>
+</html>
